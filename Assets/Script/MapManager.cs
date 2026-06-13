@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using UnityEngine.InputSystem;
 
 [System.Serializable]
 public class Bridge
@@ -11,27 +10,24 @@ public class Bridge
 
 public class MapManager : MonoBehaviour
 {
-    public static MapManager Instance;
+    public static MapManager Instance {get; private set;}
 
-    [Space(10)]
     // ラインの数
-    private int laneCount = 5;
+    private int laneCount;
     // 高さの数
-    private int maxHeight = 20;
+    private int maxHeight;
 
-    [Space(10)]
     // ライン幅
-    private float laneSpacing = 0.8f;
-    private float heightSpacing = 0.4f;
+    private float laneSpacing;
+    private float heightSpacing;
 
-    // ブリッジのプレビュー用
-    private LineRenderer previewLine;
-    private bool isDragging = false;
-    private Vector2 startWorldPos;
+    // 仮ラインの幅を設定
+    private float startWidth;
+    private float endWidth;
 
-    [Space(10), Header("[Prefabs]")]
-    [SerializeField] private GameObject lanePrefab;
-    [SerializeField] private GameObject bridgePrefab;
+    // プレハブ
+    private GameObject lanePrefab;
+    private GameObject bridgePrefab;
 
     [Space(10), Header("[BridgesData]")]
     public List<Bridge> bridges = new List<Bridge>();
@@ -52,53 +48,24 @@ public class MapManager : MonoBehaviour
     // 初期配置
     private void Start()
     {
+        laneCount = MapData.Instance.laneCount;
+        maxHeight = MapData.Instance.maxHeight;
+
+        laneSpacing = MapData.Instance.laneSpacing;
+        heightSpacing = MapData.Instance.heightSpacing;
+
+        startWidth = MapData.Instance.startWidth;
+        endWidth = MapData.Instance.endWidth;
+
+        lanePrefab = MapData.Instance.LanePrefab;
+        bridgePrefab = MapData.Instance.BridgePrefab;
+
         bridges.Add(new Bridge { leftLane = 1, height = 4 });
         bridges.Add(new Bridge { leftLane = 2, height = 5 });
 
         DrawLineRenderer();
 
         Debug.Log(Traverse(0));
-    }
-
-    // ブリッジの追加配置
-    private void Update()
-    {
-        var mouse = Mouse.current;
-
-        // 押した瞬間
-        if (mouse.leftButton.wasPressedThisFrame)
-        {
-            isDragging = true;
-
-            startWorldPos = Camera.main.ScreenToWorldPoint(mouse.position.ReadValue());
-
-            CreatePreviewLine();
-        }
-
-        // ドラッグ中
-        if (isDragging && mouse.leftButton.isPressed)
-        {
-            Vector2 currentPos = Camera.main.ScreenToWorldPoint(mouse.position.ReadValue());
-
-            previewLine.SetPosition(0, startWorldPos);
-            previewLine.SetPosition(1, currentPos);
-
-            // ラインの幅を設定
-            previewLine.startWidth = 0.1f;
-            previewLine.endWidth = 0.1f;
-        }
-
-        // 離した瞬間
-        if (isDragging && mouse.leftButton.wasReleasedThisFrame)
-        {
-            isDragging = false;
-
-            Vector2 endPos = Camera.main.ScreenToWorldPoint(mouse.position.ReadValue());
-
-            TryCreateBridge(startWorldPos, endPos);
-
-            Destroy(previewLine.gameObject);
-        }
     }
 
     // 指定したラインからスタートして、最終的なラインを返す。
@@ -151,28 +118,6 @@ public class MapManager : MonoBehaviour
         );
     }
 
-    // 線の描画(デバッグ用)
-    private void OnDrawGizmos()
-    {
-        // ラインの描画
-        for (int i = 0; i < laneCount; i++)
-        {
-            Gizmos.DrawLine(
-                new Vector2(i * laneSpacing, 0),
-                new Vector2(i * laneSpacing, -maxHeight * heightSpacing)
-            );
-        }
-
-        // ブリッジの描画
-        foreach(var b in bridges)
-        {
-            Gizmos.DrawLine(
-                new Vector2(b.leftLane * laneSpacing, -b.height * heightSpacing),
-                new Vector2((b.leftLane + 1) * laneSpacing, -b.height * heightSpacing)
-            );
-        }
-    }
-
     // 線の描画(ゲーム用)
     private void DrawLineRenderer()
     {
@@ -201,7 +146,7 @@ public class MapManager : MonoBehaviour
         foreach(var b in bridges)
         {
             // ラインのプレハブを生成
-            GameObject bridge = Instantiate(lanePrefab, new Vector2(b.leftLane * laneSpacing, b.height * heightSpacing), Quaternion.identity);
+            GameObject bridge = Instantiate(bridgePrefab, new Vector2(b.leftLane * laneSpacing, b.height * heightSpacing), Quaternion.identity);
 
             LineRenderer lineRenderer = bridge.GetComponent<LineRenderer>();
 
@@ -219,15 +164,8 @@ public class MapManager : MonoBehaviour
         }
     }
 
-    // ブリッジのプレビュー用のラインを作成
-    private void CreatePreviewLine()
-    {
-        GameObject line = Instantiate(bridgePrefab);
-        previewLine = line.GetComponent<LineRenderer>();
-    }
-
     // ブリッジの追加配置のロジック
-    private void TryCreateBridge(Vector2 start, Vector2 end)
+    public void TryCreateBridge(Vector2 start, Vector2 end)
     {
         int startLane = Mathf.RoundToInt(start.x / laneSpacing);
         int endLane   = Mathf.RoundToInt(end.x / laneSpacing);
@@ -242,7 +180,7 @@ public class MapManager : MonoBehaviour
             if (CanPlaceBridge(leftLane, height))
             {
                 Bridge b = new Bridge { leftLane = leftLane, height = -height };
-                bridges.Add(b);
+                MapManager.Instance.bridges.Add(b);
 
                 DrawSingleBridge(b);
             }
@@ -250,7 +188,7 @@ public class MapManager : MonoBehaviour
     }
 
     // ブリッジの追加描画
-    private void DrawSingleBridge(Bridge b)
+    public void DrawSingleBridge(Bridge b)
     {
         GameObject line = Instantiate(bridgePrefab, transform);
         LineRenderer lr = line.GetComponent<LineRenderer>();
@@ -262,7 +200,7 @@ public class MapManager : MonoBehaviour
         lr.SetPosition(1, end);
 
         // ラインの幅を設定
-        lr.startWidth = 0.1f;
-        lr.endWidth = 0.1f;
+        lr.startWidth = startWidth;
+        lr.endWidth = endWidth;
     }
 }
