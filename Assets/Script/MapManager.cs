@@ -29,6 +29,8 @@ public class MapManager : MonoBehaviour
     private GameObject lanePrefab;
     private GameObject bridgePrefab;
 
+    private MapData data;
+
     [Space(10), Header("[BridgesData]")]
     public List<Bridge> bridges = new List<Bridge>();
 
@@ -48,17 +50,19 @@ public class MapManager : MonoBehaviour
     // 初期配置
     private void Start()
     {
-        laneCount = MapData.Instance.laneCount;
-        maxHeight = MapData.Instance.maxHeight;
+        data = MapData.Instance;
 
-        laneSpacing = MapData.Instance.laneSpacing;
-        heightSpacing = MapData.Instance.heightSpacing;
+        laneCount = data.laneCount;
+        maxHeight = data.maxHeight;
 
-        startWidth = MapData.Instance.startWidth;
-        endWidth = MapData.Instance.endWidth;
+        laneSpacing = data.laneSpacing;
+        heightSpacing = data.heightSpacing;
 
-        lanePrefab = MapData.Instance.LanePrefab;
-        bridgePrefab = MapData.Instance.BridgePrefab;
+        startWidth = data.startWidth;
+        endWidth = data.endWidth;
+
+        lanePrefab = data.LanePrefab;
+        bridgePrefab = data.BridgePrefab;
 
         bridges.Add(new Bridge { leftLane = 1, height = 4 });
         bridges.Add(new Bridge { leftLane = 2, height = 5 });
@@ -168,7 +172,7 @@ public class MapManager : MonoBehaviour
     public void TryCreateBridge(Vector2 start, Vector2 end)
     {
         int startLane = Mathf.RoundToInt(start.x / laneSpacing);
-        int endLane   = Mathf.RoundToInt(end.x / laneSpacing);
+        int endLane = Mathf.RoundToInt(end.x / laneSpacing);
 
         int height = Mathf.RoundToInt(start.y / heightSpacing);
 
@@ -202,5 +206,18 @@ public class MapManager : MonoBehaviour
         // ラインの幅を設定
         lr.startWidth = startWidth;
         lr.endWidth = endWidth;
+    }
+
+    // ブリッジとプレイヤーの高さを比較
+    public bool HasBridge(int lane, int height)
+    {
+        foreach (var b in bridges)
+        {
+            if (b.height == height)
+            {
+                if (b.leftLane == lane) return true;
+            }
+        }
+        return false;
     }
 }
