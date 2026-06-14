@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 enum PlayerState
 {
@@ -30,6 +31,9 @@ public class PlayerController : MonoBehaviour
     private float goalY;
     private bool isGoal = false;
 
+    private int goalCount = 2;
+    [SerializeField] private List<int> goalLanes = new List<int>();
+
     // 初期一の定義
     private void Start()
     {
@@ -42,7 +46,39 @@ public class PlayerController : MonoBehaviour
         player = Instantiate(_player, pos, Quaternion.identity);
 
         // ゴールのY座標の設定
-        goalY = -data.maxHeight * data.heightSpacing - 0.5f;
+        goalY = -data.maxHeight * data.heightSpacing - 0.3f;
+
+        CreateGoal();
+    }
+
+    // ゴールを２つ配置
+    private void CreateGoal()
+    {
+        // リストの要素を作成
+        for(int i = 0; i < data.laneCount; i++)
+        {
+            goalLanes.Add(i);
+        }
+
+        // リストのシャッフル
+        for(var i = goalLanes.Count - 1; i > 0; i--)
+        {
+            var j = Random.Range(0, i + 1);
+
+            // i番目とj番目の要素を交換する
+            var tmp = goalLanes[i];
+            goalLanes[i] = goalLanes[j];
+            goalLanes[j] = tmp;
+        }
+
+        // リストの要素を減らす
+        if (goalLanes.Count > goalCount)
+        {
+            goalLanes.RemoveRange(goalCount, goalLanes.Count - goalCount);
+        }
+
+        Debug.Log("当たりのレーンは " + " 【" + goalLanes[0] + "】");
+        Debug.Log("当たりのレーンは " + " 【" + goalLanes[1] + "】");
     }
 
     // プレイヤーの状態管理
@@ -131,12 +167,10 @@ public class PlayerController : MonoBehaviour
         return Mathf.RoundToInt(-player.transform.position.y / data.heightSpacing);
     }
 
-    private int correctLane = 2; // 当たりレーン（仮）
-
     // 当たり、ハズレの判定
     private void CheckResult()
     {
-        if (currentLane == correctLane)
+        if (goalLanes.Contains(currentLane))
         {
             Debug.Log("当たり！");
         }
@@ -145,15 +179,20 @@ public class PlayerController : MonoBehaviour
             Debug.Log("ハズレ！");
         }
 
+        Invoke(nameof(Blake), 0.5f);
         Invoke(nameof(Restart), 1.5f);
         state = PlayerState.None;
+    }
+
+    private void Blake()
+    {
+        Destroy(player);
+
     }
 
     // プレイヤーのリセット
     private void Restart()
     {
-        Destroy(player);
-
         // 再生成
         currentLane = Random.Range(0, data.laneCount);
         Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0);
