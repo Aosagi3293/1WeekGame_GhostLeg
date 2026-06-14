@@ -2,6 +2,7 @@ using UnityEngine;
 
 enum PlayerState
 {
+    None,
     Falling,
     MovingLeft,
     MovingRight
@@ -25,6 +26,10 @@ public class PlayerController : MonoBehaviour
 
     private int lastHeight = -1;
 
+    // ゴール判定
+    private float goalY;
+    private bool isGoal = false;
+
     // 初期一の定義
     private void Start()
     {
@@ -35,6 +40,9 @@ public class PlayerController : MonoBehaviour
         currentLane = Random.Range(0,  data.laneCount);
         Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0);
         player = Instantiate(_player, pos, Quaternion.identity);
+
+        // ゴールのY座標の設定
+        goalY = -data.maxHeight * data.heightSpacing - 0.5f;
     }
 
     // プレイヤーの状態管理
@@ -42,6 +50,11 @@ public class PlayerController : MonoBehaviour
     {
         switch (state)
         {
+            case PlayerState.None:
+                // 停止用
+
+                break;
+
             case PlayerState.Falling:
                 Fall();
                 CheckBridge();
@@ -51,6 +64,13 @@ public class PlayerController : MonoBehaviour
             case PlayerState.MovingRight:
                 MoveHorizontal();
                 break;
+        }
+
+        // ゴールしたかの処理
+        if (!isGoal && player.transform.position.y <= goalY)
+        {
+            isGoal = true;
+            CheckResult();
         }
     }
 
@@ -109,5 +129,38 @@ public class PlayerController : MonoBehaviour
     private int GetCurrentHeight()
     {
         return Mathf.RoundToInt(-player.transform.position.y / data.heightSpacing);
+    }
+
+    private int correctLane = 2; // 当たりレーン（仮）
+
+    // 当たり、ハズレの判定
+    private void CheckResult()
+    {
+        if (currentLane == correctLane)
+        {
+            Debug.Log("当たり！");
+        }
+        else
+        {
+            Debug.Log("ハズレ！");
+        }
+
+        Invoke(nameof(Restart), 1.5f);
+        state = PlayerState.None;
+    }
+
+    // プレイヤーのリセット
+    private void Restart()
+    {
+        Destroy(player);
+
+        // 再生成
+        currentLane = Random.Range(0, data.laneCount);
+        Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0);
+        player = Instantiate(_player, pos, Quaternion.identity);
+
+        state = PlayerState.Falling;
+        isGoal = false;
+        lastHeight = -1;
     }
 }

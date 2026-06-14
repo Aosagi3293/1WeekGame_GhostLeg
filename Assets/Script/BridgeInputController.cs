@@ -51,8 +51,6 @@ public class BridgeInputController : MonoBehaviour
         endWidth = MapData.Instance.endWidth;
 
         bridgePrefab = MapData.Instance.BridgePrefab;
-
-
     }
 
     // ブリッジの追加配置
@@ -72,10 +70,6 @@ public class BridgeInputController : MonoBehaviour
             Vector2 currentPos = Camera.main.ScreenToWorldPoint(GetPointerPosition());
             previewLine.SetPosition(0, startWorldPos);
             previewLine.SetPosition(1, currentPos);
-
-            // ラインの幅を設定
-            previewLine.startWidth = startWidth;
-            previewLine.endWidth = endWidth;
         }
 
         if (isDragging && IsPointerUp())
@@ -95,6 +89,10 @@ public class BridgeInputController : MonoBehaviour
     {
         GameObject line = Instantiate(bridgePrefab);
         previewLine = line.GetComponent<LineRenderer>();
+
+        // ラインの幅を設定
+        previewLine.startWidth = startWidth;
+        previewLine.endWidth = endWidth;
     }
 
     // マウスやタッチの位置を取得
