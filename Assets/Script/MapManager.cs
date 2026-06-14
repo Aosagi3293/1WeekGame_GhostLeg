@@ -103,8 +103,10 @@ public class MapManager : MonoBehaviour
     {
         foreach (var b in bridges)
         {
+            // 既に同じ高さ且つ同じレーンにブリッジある、または存在しないレーンならばfalse
             if (-b.height == height &&
-            (b.leftLane == lane || b.leftLane == lane - 1))
+            (b.leftLane == lane || b.leftLane == lane - 1) ||
+            lane < 0 || laneCount - 2 < lane)
             {
                 return false;
             }
