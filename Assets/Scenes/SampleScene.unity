@@ -462,8 +462,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   _player: {fileID: 3159092054526966870, guid: d6fcb3ced922ba642ab6a09339805f17, type: 3}
-  fallSpeed: 1.2
-  moveSpeed: 1.2
+  defaultFallSpeed: 1.2
+  defaultMoveSpeed: 1.2
+  goalScore: 0
+  scoreMultiplier: 3
+  goalLanes: 
 --- !u!1 &1943609332
 GameObject:
   m_ObjectHideFlags: 0

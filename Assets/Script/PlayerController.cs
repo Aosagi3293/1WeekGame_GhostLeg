@@ -9,18 +9,33 @@ enum PlayerState
     MovingRight
 }
 
+enum Level
+{
+    Level1 = 0,
+    Level2 = 3,
+    Level3 = 6,
+    Level4 = 9,
+    Level5 = 12,
+    Level6 = 15
+}
+
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] private GameObject _player;
     private GameObject player;
 
-    public float fallSpeed = 2f;
-    public float moveSpeed = 4f;
+    [Space(10)]
+    [SerializeField] private float defaultFallSpeed;
+    [SerializeField] private float defaultMoveSpeed;
+
+    private float fallSpeed = 0;
+    private float moveSpeed = 0;
 
     private int currentLane;
     private int targetLane;
 
     private PlayerState state = PlayerState.Falling;
+    private Level level = Level.Level1;
 
     private MapManager map;
     private MapData data;
@@ -31,7 +46,14 @@ public class PlayerController : MonoBehaviour
     private float goalY;
     private bool isGoal = false;
 
+    // ゴール回数
+    [Space(10)]
+    [SerializeField] private int goalScore = 0;
+    [SerializeField] private int scoreMultiplier;
+
+    // ゴール作成
     private int goalCount = 2;
+    [Space(10)]
     [SerializeField] private List<int> goalLanes = new List<int>();
 
     // 初期一の定義
@@ -42,13 +64,18 @@ public class PlayerController : MonoBehaviour
 
         // 初期位置
         currentLane = Random.Range(0,  data.laneCount);
-        Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0);
+        Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0.6f);
         player = Instantiate(_player, pos, Quaternion.identity);
 
         // ゴールのY座標の設定
         goalY = -data.maxHeight * data.heightSpacing - 0.3f;
 
         CreateGoal();
+
+        fallSpeed = defaultFallSpeed;
+        moveSpeed = defaultMoveSpeed;
+
+        Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
     }
 
     // ゴールを２つ配置
@@ -173,33 +200,99 @@ public class PlayerController : MonoBehaviour
         if (goalLanes.Contains(currentLane))
         {
             Debug.Log("当たり！");
+
+            goalScore += 1;
+
+            LevelChange();
         }
         else
         {
             Debug.Log("ハズレ！");
         }
 
-        Invoke(nameof(Blake), 0.5f);
+        Invoke(nameof(Break), 0.5f);
         Invoke(nameof(Restart), 1.5f);
         state = PlayerState.None;
     }
 
-    private void Blake()
+    private void Break()
     {
         Destroy(player);
 
     }
 
-    // プレイヤーのリセット
+    // プレイヤーのリスタート
     private void Restart()
     {
         // 再生成
         currentLane = Random.Range(0, data.laneCount);
-        Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0);
+        Vector2 pos = new Vector2(currentLane * data.laneSpacing, 0.6f);
         player = Instantiate(_player, pos, Quaternion.identity);
 
         state = PlayerState.Falling;
         isGoal = false;
         lastHeight = -1;
+    }
+
+    // 難易度の変更
+    private void LevelChange()
+    {
+        if(goalScore % scoreMultiplier == 0 && level < Level.Level6)
+        {
+            // 現在の難易度の数値にscoreMultiplier(3)を足して、新しい難易度にキャストする
+            int nextGoalScore = (int)level + scoreMultiplier;
+            level = (Level)nextGoalScore;
+        }
+
+        switch (level)
+        {
+            case Level.Level1:
+                fallSpeed = defaultFallSpeed;
+                moveSpeed = defaultMoveSpeed;
+
+                Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
+
+                break;
+
+            case Level.Level2:
+                fallSpeed = defaultFallSpeed * 1.1f;
+                moveSpeed = defaultMoveSpeed * 1.1f;
+
+                Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
+
+                break;
+
+            case Level.Level3:
+                fallSpeed = defaultFallSpeed * 1.2f;
+                moveSpeed = defaultMoveSpeed * 1.2f;
+
+                Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
+
+                break;
+
+            case Level.Level4:
+                fallSpeed = defaultFallSpeed * 1.3f;
+                moveSpeed = defaultMoveSpeed * 1.3f;
+                
+                Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
+
+                break;
+
+            case Level.Level5:
+                fallSpeed = defaultFallSpeed * 1.4f;
+                moveSpeed = defaultMoveSpeed * 1.4f;
+
+                Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
+
+                break;
+
+            case Level.Level6:
+                fallSpeed = defaultFallSpeed * 1.5f;
+                moveSpeed = defaultMoveSpeed * 1.5f;
+
+                Debug.Log($"難易度が上がりました！ 現在の速度値: {fallSpeed}");
+
+                break;
+        }
     }
 }
