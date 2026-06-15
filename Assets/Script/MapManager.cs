@@ -31,6 +31,9 @@ public class MapManager : MonoBehaviour
 
     private MapData data;
 
+    [Space(10), Header("[MapObjList]")]
+    public List<GameObject> mapObj = new List<GameObject>();
+
     [Space(10), Header("[BridgesData]")]
     public List<Bridge> bridges = new List<Bridge>();
 
@@ -64,12 +67,25 @@ public class MapManager : MonoBehaviour
         lanePrefab = data.LanePrefab;
         bridgePrefab = data.BridgePrefab;
 
+        Debug.Log(Traverse(0));
+    }
+
+    // ゲームリセット
+    public void Reset()
+    {
+        bridges.Clear();
+        for(int i = mapObj.Count - 1; i >= 0; i--)
+        {
+            Destroy(mapObj[i]);
+            mapObj.Remove(mapObj[i]);
+        }
+
+        bridges.Add(new Bridge { leftLane = 0, height = 7 });
         bridges.Add(new Bridge { leftLane = 1, height = 4 });
         bridges.Add(new Bridge { leftLane = 2, height = 5 });
+        bridges.Add(new Bridge { leftLane = 3, height = 2 });
 
         DrawLineRenderer();
-
-        Debug.Log(Traverse(0));
     }
 
     // 指定したラインからスタートして、最終的なラインを返す。
@@ -136,6 +152,7 @@ public class MapManager : MonoBehaviour
         {
             // ラインのプレハブを生成
             GameObject lane = Instantiate(lanePrefab, new Vector2(i * laneSpacing, 0), Quaternion.identity);
+            mapObj.Add(lane);
 
             LineRenderer lineRenderer = lane.GetComponent<LineRenderer>();
 
@@ -157,6 +174,7 @@ public class MapManager : MonoBehaviour
         {
             // ラインのプレハブを生成
             GameObject bridge = Instantiate(bridgePrefab, new Vector2(b.leftLane * laneSpacing, b.height * heightSpacing), Quaternion.identity);
+            mapObj.Add(bridge);
 
             LineRenderer lineRenderer = bridge.GetComponent<LineRenderer>();
 
@@ -201,6 +219,8 @@ public class MapManager : MonoBehaviour
     public void DrawSingleBridge(Bridge b)
     {
         GameObject line = Instantiate(bridgePrefab, transform);
+        mapObj.Add(line);
+
         LineRenderer lr = line.GetComponent<LineRenderer>();
 
         Vector2 start = GetPosition(b.leftLane, b.height);
