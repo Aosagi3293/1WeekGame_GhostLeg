@@ -1,0 +1,15 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="root" style="flex-grow: 1; background-color: rgb(231, 213, 213); -unity-slice-left: 0; -unity-slice-top: 0; -unity-slice-right: 0; -unity-slice-bottom: 0; -unity-background-image-tint-color: rgb(255, 255, 255); border-top-width: 40px; border-right-width: 40px; border-bottom-width: 40px; border-left-width: 40px; border-top-left-radius: -20px; border-top-right-radius: -20px; border-bottom-right-radius: -20px; border-bottom-left-radius: -20px; border-left-color: rgb(210, 22, 22); border-right-color: rgb(210, 22, 22); border-top-color: rgb(210, 22, 22); border-bottom-color: rgb(210, 22, 22);">
+        <ui:VisualElement name="Start_Container" style="flex-grow: 1; flex-shrink: 1;">
+            <ui:Button text="" name="StartButton" style="width: 100%; height: 100%; font-size: 64px; -unity-font-style: bold; -unity-text-outline-width: 0; text-shadow: 0 0 0 rgba(0, 0, 0, 0); letter-spacing: 0;">
+                <ui:Label text="TouchStart" name="Start_Text" style="-unity-font-style: bold; top: 1780px;"/>
+                <ui:VisualElement name="Title_Container" style="flex-grow: 0; flex-shrink: 0; height: auto; width: auto; top: 480px;">
+                    <ui:Label text="せんむすび" name="Title_Text" enable-rich-text="true" picking-mode="Position" style="-unity-font-style: bold; -unity-text-align: middle-center; font-size: 128px; position: relative; white-space: nowrap; top: auto;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="Result_Container" style="flex-grow: 0; flex-shrink: 0; top: 912px;">
+                    <ui:Label text="前回スコア：０" name="Result_Text" style="top: auto; font-size: 100px; -unity-font-style: bold;"/>
+                </ui:VisualElement>
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
